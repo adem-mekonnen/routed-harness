@@ -1,0 +1,33 @@
+{
+  "name": "copperline-routed-harness",
+  "version": "1.0.0",
+  "description": "Cache-aware, policy-separated multi-level model router for Pi",
+  "type": "module",
+  "license": "MIT",
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.mjs",
+    "summarize": "node scripts/summarize-runs.mjs"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "typebox": "^1.0.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.8.0",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.24.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

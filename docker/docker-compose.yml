@@ -1,0 +1,17 @@
+services:
+  pi-sandbox:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: copperline-pi-sandbox
+    working_dir: /workspace
+    mem_limit: 6g
+    environment:
+      - ANTHROPIC_API_KEY
+      - OPENAI_API_KEY
+    volumes:
+      # Mount only the isolated project workspace (never ~/.ssh, ~/.aws, or docker.sock)
+      - ..:/workspace
+    stdin_open: true
+    tty: true
+    command: bash
