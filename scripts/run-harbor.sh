@@ -3,12 +3,30 @@ set -euo pipefail
 
 export MSYS_NO_PATHCONV=1
 
-CONFIG="${1:?Specify A, B, or Best}"
-DATASET="${2:-ibragim-badertdinov/swe-rebench-07-2026@2026-07-r4}"
-IDS_FILE="${3:-HELDOUT.md}"
-ADAPTER_MODE="${ADAPTER_MODE:-sdk}"
+if [[ -f .env ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source .env
+  set +a
+fi
+export OPENROUTER_API_KEY="${OPENROUTER_API_KEY:-${PI_ROUTER_LLM_KEY:-}}"
 
-REPO_ABS="$(pwd)"
+CONFIG="${1:?Specify A, B, or Best}"
+DATASET="${2:-swe-rebench/swe-rebench-leaderboard}"
+IDS_FILE="${3:-heldout-ids.txt}"
+ADAPTER_MODE="${ADAPTER_MODE:-pi}"
+
+if [[ ! -f "${IDS_FILE}" ]]; then
+  echo "Error: IDS_FILE '${IDS_FILE}' not found. Create heldout-ids.txt with the 5 task IDs first." >&2
+  exit 1
+fi
+
+if command -v cygpath >/dev/null 2>&1; then
+  REPO_ABS="$(cygpath -m "$(pwd)")"
+else
+  REPO_ABS="$(pwd)"
+fi
+
 npm run build >/dev/null
 
 OUT_DIR="${REPO_ABS}/runs/${CONFIG}"
@@ -37,19 +55,30 @@ case "${CONFIG}" in
     ;;
 esac
 
+if command -v harbor >/dev/null 2>&1; then
+  HARBOR_PI_CMD=(harbor)
+else
+  HARBOR_PI_CMD=(uvx --from harbor harbor)
+fi
+
 while IFS= read -r TASK_ID || [[ -n "${TASK_ID}" ]]; do
   TASK_ID="$(echo "${TASK_ID}" | tr -d '[:space:]')"
   [[ -z "${TASK_ID}" || "${TASK_ID}" == \#* ]] && continue
+
+  TASK_FILTER="${TASK_ID}"
+  if [[ "${TASK_ID}" != */* && "${TASK_ID}" != *\** ]]; then
+    TASK_FILTER="*/${TASK_ID}"
+  fi
 
   echo "=== Running ${CONFIG} (${ADAPTER_MODE}) on ${TASK_ID} ==="
   if [[ "${ADAPTER_MODE}" == "sdk" ]]; then
     uvx --with harbor-pi-sdk-agent harbor run \
       -d "${DATASET}" \
-      -i "${TASK_ID}" \
+      -i "${TASK_FILTER}" \
       -a "harbor_pi_sdk_agent.agent:PiSdkAgent" \
       --agent-kwarg "model_name=${MODEL}" \
       --agent-kwarg "api_key_env=${API_KEY_ENV}" \
-      --agent-kwarg "local_extension_paths=[\"${REPO_ABS}/dist/extension.js\"]" \
+      --agent-kwarg "local_extension_paths=${REPO_ABS}/dist/extension.js" \
       --mounts-json "[{\"type\":\"bind\",\"source\":\"${TRACE_DIR}\",\"target\":\"/traces\"}]" \
       --ae "PI_ROUTER_BASELINE=${BASELINE_MODE}" \
       --ae "PI_ROUTER_ENGINE=${PI_ROUTER_ENGINE:-rules}" \
@@ -64,9 +93,9 @@ while IFS= read -r TASK_ID || [[ -n "${TASK_ID}" ]]; do
       {\"type\":\"bind\",\"source\":\"${REPO_ABS}/dist/extension.js\",\"target\":\"/root/.pi/agent/extensions/routed-harness.js\",\"read_only\":true},
       {\"type\":\"bind\",\"source\":\"${TRACE_DIR}\",\"target\":\"/traces\"}
     ]"
-    uvx --from harbor harbor run \
+    "${HARBOR_PI_CMD[@]}" run \
       -d "${DATASET}" \
-      -i "${TASK_ID}" \
+      -i "${TASK_FILTER}" \
       -a pi \
       -m "${MODEL}" \
       -o "${OUT_DIR}" \

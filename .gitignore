@@ -6,10 +6,6 @@ dist/
 .env
 .env.*
 
-# Output directories (Too large for git, not needed for interim)
-runs/
-traces/
-
 # OS / IDE files
 .DS_Store
 .vscode/
