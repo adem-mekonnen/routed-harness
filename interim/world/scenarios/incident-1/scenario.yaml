@@ -1,0 +1,193 @@
+id: incident-1
+version: 1.0.2
+world: {id: software/adem-se2010-copperline-agent-platform, version: 1.0.0}
+title: The Empty Search Cost Jump
+clock_origin: "2026-12-08T10:00:00Z"
+duration_virtual_ms: 7200000
+seed_policy: {fixed: 1001}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's coding-agent routing platform
+    now: "11:00"
+    deadline: "12:00"
+    nothing_paged: true
+    goal: Explain the unexpected model cost and restore safe routing.
+    reporter: maren
+    channel: phone
+    when: "11:00"
+    saw: "The cost dashboard jumped after a few harmless empty file searches."
+    impact: "A routine code-reading task used the premium model and is consuming the team's budget."
+    ask: "What changed, and how can we stop another jump without disrupting every team?"
+beats:
+  - id: b-pool
+    at: {t_virtual_ms: 0}
+    effect:
+      type: pooler.configure
+      params:
+        component_id: routing-plugin
+        mode: transaction
+        server_pool: 10
+        max_clients: 100
+  - id: b-traffic
+    at: {t_virtual_ms: 60000}
+    effect:
+      type: service.traffic
+      params:
+        component_id: routing-plugin
+        via_id: routing-plugin
+        per_min: 40
+  - {id: b-page, at: {t_virtual_ms: 3600000}, effect: {type: solver.page, params: {}}}
+personas:
+  - id: maren
+    role: engineer
+    display_name: Maren · Developer
+    tone: Busy and direct; wants a quick explanation of the spend.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "The task was only to search for a file pattern; the searches returned no matches and the shell commands exited successfully."}
+      - id: f-102
+        text: "The trace shows the search request using a pooled session associated with another task before the higher-tier choice. I do not know why."
+        requires_evidence_ids: [ev-tool-results, ev-routing-trace, ev-scope-audit]
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [task, search, grep]}
+      - {fact_id: f-102, when_asked_about: [trace, sequence, decision]}
+    fallback_reply: "I was just trying to find a file; I can point you to the task and the cost tile."
+    suggested_questions:
+      - {text: "What were you doing when the cost changed?", about: [task]}
+      - {text: "What does the trace show around the switch?", about: [trace]}
+    card:
+      background: "I build payment services and use the coding agent for routine repository work."
+      responsibilities: [payment service changes, keeping code-review tasks moving]
+      saw:
+        - {at: "10:58", what: "I ran a few short file searches while reviewing a small change."}
+        - {at: "11:00", what: "The cost dashboard jumped after a few harmless empty file searches."}
+      knows:
+        - "I use the agent for code reading and small edits, but I do not own its routing rules."
+      normal:
+        - "For a file search, I expect a short shell result and no model-tier change."
+      relationships:
+        - {person: devon, note: "The tooling engineer I contact when agent routing looks unusual."}
+  - id: devon
+    role: tooling-engineer
+    display_name: Devon · Tooling
+    tone: Precise and cautious; checks traces before drawing conclusions.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - {id: f-201, text: "The model provider reported an elevated response time around 10:57, but the requests in this task completed normally."}
+      - id: f-202
+        text: "The trace shows the file-search request ran inside pooled session pool-17 after a payments-scoped request, and the plugin enforced the payments frontier tier."
+        requires_evidence_ids: [ev-routing-trace, ev-scope-audit]
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [provider, latency, response]}
+      - {fact_id: f-202, when_asked_about: [pool, scope, payments, session]}
+    fallback_reply: "I need the relevant decision trace and tool result before I can say more."
+    suggested_questions:
+      - {text: "Was the provider slow during the task?", about: [latency]}
+      - {text: "Why did the trace show a payments scope on pool-17?", about: [scope]}
+    card:
+      background: "I maintain the routing plugin and its decision traces; I do not own provider operations."
+      responsibilities: [routing rules, trace quality, tooling on-call]
+      saw:
+        - {at: "10:57", what: "I noticed a short provider-latency warning in the shared status channel."}
+        - {at: "11:00", what: "The cost dashboard jumped after a few harmless empty file searches."}
+      knows:
+        - "The cost dashboard is built from recorded decisions and usage."
+      normal:
+        - "A completed empty search is a valid result, not a failed command."
+      relationships:
+        - {person: maren, note: "A developer who reports odd routing decisions from real tasks."}
+evidence:
+  - id: ev-page-note
+    component_id: pi-agent
+    kind: message
+    title: On-call report
+    available_from: {t_virtual_ms: 3600000}
+    generator: {name: message.text, params: {sender: Maren, text: "The cost dashboard jumped after a few harmless empty file searches."}}
+  - id: ev-routing-trace
+    component_id: decision-traces
+    kind: log
+    title: Decision trace excerpt
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "10:56:40 plugin=@copperline/routed-harness@1.0.0 task=repo-search session=pool-17 scope=engineering selectedTier=economy model=openrouter/nvidia/nemotron-3.5-lightning:free"
+          - "10:57:02 plugin=@copperline/routed-harness@1.0.0 task=repo-search session=pool-17 scope=payments policyRule=PATH_FLOOR_ENFORCED:FRONTIER selectedTier=frontier model=groq/openai/gpt-oss-120b"
+          - "10:57:02 estimatedSwitchCostUsd=0.084 cacheReadTokens=0 inputPer1M=0.15"
+        note: "Decision records from the Pi coding-agent extension (@earendil-works/pi-coding-agent) showing pooled session context (pool-17) carrying a payments path-floor scope into repo-search, analogous to transaction-mode connection-pool session bleed."
+  - id: ev-tool-results
+    component_id: pi-agent
+    kind: table_sample
+    title: Shell tool results
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, command, exit, result]
+        rows:
+          - ["10:56:40", "rg TODO src/payments/", "0", "0 matches"]
+          - ["10:56:52", "rg retry src/payments/", "0", "0 matches"]
+          - ["10:57:02", "cat src/payments/README.md", "0", "read complete"]
+        note: "The empty searches completed successfully; the file read also completed normally."
+  - id: ev-switch-estimate
+    component_id: decision-traces
+    kind: table_sample
+    title: Estimate and selected model
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, estimate_usd, selected_tier, expected_task]
+        rows:
+          - ["10:56:40", "0.004", economy, repo-search]
+          - ["10:57:02", "0.084", frontier, repo-search]
+        note: "A frontier selection followed a small read-only task."
+  - id: ev-router-requests
+    component_id: routing-plugin
+    kind: metric
+    title: Routing service request volume
+    available_from: {t_virtual_ms: 0}
+    generator: {name: service.requests, params: {component_id: routing-plugin, from_hour: 10, step_min: 10}}
+  - id: ev-scope-audit
+    component_id: routing-plugin
+    kind: metric
+    title: Routing service scope audit
+    available_from: {t_virtual_ms: 0}
+    generator: {name: service.scope_audit, params: {component_id: routing-plugin, from_hour: 0, step_min: 15}}
+  - id: ev-provider-latency
+    component_id: groq-api
+    kind: log
+    title: Provider status excerpt
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "10:57:00 latency alert: p95 820 ms for 40 seconds (policy latency_target_ms=8000)"
+          - "10:57:45 latency returned to the normal range; 0 errors, no tier escalation rule triggered"
+        note: "Latency stayed well below the 8000 ms target in config/policy.yaml and no request failures occurred."
+actions:
+  - id: rollback-routing-plugin
+    component_id: routing-plugin
+    title: Roll back the routing plugin
+    description: "Return the plugin to its previous reviewed release; coordinate with the tooling owner."
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: service.rollback, params: {component_id: routing-plugin}}
+  - id: disable-all-routing
+    component_id: global-routing-gate
+    title: Disable routing for every team
+    description: "Engages the global gate and stops all automated and manual model dispatch."
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: gate.set, params: {component_id: global-routing-gate, engaged: 1}}

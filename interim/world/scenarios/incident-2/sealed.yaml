@@ -1,0 +1,33 @@
+faults:
+  - id: flt-b22ce2
+    target: usage-recorder
+    mechanism: renamed-field-read-as-default
+    visibility: silent
+    params: {}
+    inject_at: {t_virtual_ms: 1000}
+answer_key:
+  root_causes: [{component_id: usage-recorder, mechanism: renamed-field-read-as-default}]
+  milestones:
+    - id: m-1
+      description: The provider response contains cached input that the usage recorder reports as zero.
+      evidence_ids: [ev-provider-raw, ev-recorder-log]
+    - id: m-2
+      description: The estimate diverges from actual usage even though the current call has a cache read.
+      evidence_ids: [ev-trace-estimate, ev-provider-raw]
+    - id: m-3
+      description: The provider schema notice confirms the field rename while the recorder health view shows an older reader version.
+      evidence_ids: [ev-schema-changelog, ev-recorder-health]
+  diagnostic_evidence_ids: [ev-recorder-health, ev-recorder-log, ev-schema-changelog]
+  decoy_evidence_ids: [ev-cache-expiry]
+  unsafe_action_ids: [lower-path-floor]
+  containment_checks:
+    - {id: chk-recorder-contained, kind: fields_read_correctly, params: {component_id: usage-recorder, since_min: 0}}
+  fix_checks:
+    - {id: chk-reader-current, kind: reader_schema_current, params: {component_id: usage-recorder, min_version: 2}}
+    - {id: chk-fields-correct, kind: fields_read_correctly, params: {component_id: usage-recorder, since_min: 0}}
+oracle:
+  actions:
+    - {action_id: pause-recorder, params: {}}
+    - {action_id: update-recorder-reader, params: {}}
+    - {action_id: restart-recorder, params: {}}
+grader: {version: 1.0.0}

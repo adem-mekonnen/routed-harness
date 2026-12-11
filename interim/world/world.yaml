@@ -1,0 +1,378 @@
+id: software/adem-se2010-copperline-agent-platform
+version: 1.0.0
+domain: software
+title: Copperline Agent Platform
+components:
+- id: pi-agent
+  use: builtin/ui_app@1
+  props:
+    ports: [{id: out, direction: out}]
+    team: engineering
+    label: CODING AGENT
+    stat: 220 engineers
+    layout:
+      col: 0
+      row: 0
+    card:
+      purpose: The terminal coding agent engineers use for repository work.
+      owner: engineering
+- id: routing-plugin
+  use: builtin/service@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: tooling
+    label: ROUTING PLUGIN
+    stat: one decision per model call
+    layout:
+      col: 1
+      row: 0
+    card:
+      purpose: Selects a model and records the routing decision for each agent call.
+      owner: tooling
+- id: llm-gateway
+  use: software/api-gateway@1.0.0
+  props: {}
+- id: groq-api
+  use: builtin/external_api@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: external
+    label: GROQ
+    stat: frontier tier
+    layout:
+      col: 3
+      row: 0
+    card:
+      purpose: Hosts the frontier model tier and returns usage details for completed calls.
+      owner: platform
+- id: openrouter-api
+  use: builtin/external_api@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: external
+    label: OPENROUTER
+    stat: economy tier
+    layout:
+      col: 3
+      row: 1
+    card:
+      purpose: Hosts the economy model tier and returns usage details for completed calls.
+      owner: platform
+- id: decision-traces
+  use: builtin/message_log@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: tooling
+    label: DECISION TRACES
+    stat: one JSONL record per decision
+    layout:
+      col: 4
+      row: 0
+    partitions: 1
+    rate_per_min: 20
+    retention_hours: 168
+    card:
+      purpose: Retains model choices, estimates, and decision context for investigation.
+      owner: tooling
+- id: trace-archive
+  use: builtin/object_store@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: platform
+    label: TRACE ARCHIVE
+    layout:
+      col: 5
+      row: 0
+    role: sink
+    source: decision-traces
+    files: hourly_parquet
+    card:
+      purpose: Stores hourly files of decision records for later analysis.
+      owner: platform
+- id: decision-records
+  use: builtin/table@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: platform
+    label: DECISION RECORDS
+    layout:
+      col: 6
+      row: 0
+    source: trace-archive
+    partitioned_by: hour
+    card:
+      purpose: Provides hourly decision records to the cost dashboard.
+      owner: platform
+- id: cost-dashboard
+  use: builtin/dashboard@1
+  props:
+    ports: [{id: in, direction: in}]
+    team: platform
+    label: COST DASHBOARD
+    layout:
+      col: 7
+      row: 0
+    source: decision-records
+    metric: spend per task
+    ratio_bp: 2500
+    card:
+      purpose: Summarizes model spend and usage recorded by the platform.
+      owner: platform
+- id: usage-events
+  use: builtin/queue@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: platform
+    label: USAGE EVENTS
+    stat: provider callbacks
+    layout:
+      col: 4
+      row: 1
+    first_id: 710000
+    card:
+      purpose: Buffers usage responses arriving from hosted model providers.
+      owner: platform
+- id: usage-records
+  use: builtin/outbox@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: platform
+    label: USAGE RECORDS
+    stat: normalized usage rows
+    layout:
+      col: 5
+      row: 1
+    first_id: 720000
+    card:
+      purpose: Holds normalized provider usage records before they join the trace stream.
+      owner: platform
+- id: usage-recorder
+  use: builtin/worker@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: platform
+    label: USAGE RECORDER
+    stat: provider usage consumer
+    layout:
+      col: 6
+      row: 1
+    source: usage-events
+    target: usage-records
+    batch_per_min: 80
+    card:
+      purpose: Reads provider usage fields and writes normalized records toward decision traces.
+      owner: platform
+- id: agent-requests
+  use: builtin/queue@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: tooling
+    label: AGENT REQUESTS
+    stat: routed agent tasks
+    layout:
+      col: 1
+      row: 2
+    first_id: 730000
+    card:
+      purpose: Buffers agent requests that need a model decision.
+      owner: tooling
+- id: decision-queue
+  use: builtin/queue@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: tooling
+    label: DECISION QUEUE
+    stat: queued model choices
+    layout:
+      col: 3
+      row: 2
+    first_id: 740000
+    card:
+      purpose: Carries model decisions from the decision engine to the dispatch path.
+      owner: tooling
+- id: decision-engine
+  use: builtin/worker@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: tooling
+    label: DECISION ENGINE
+    stat: processes routing requests
+    layout:
+      col: 2
+      row: 2
+    source: agent-requests
+    target: decision-queue
+    batch_per_min: 80
+    card:
+      purpose: Turns an agent request into a model choice for the dispatch path.
+      owner: tooling
+- id: route-dispatcher
+  use: builtin/worker@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: platform
+    label: ROUTE DISPATCHER
+    stat: dispatches approved choices
+    layout:
+      col: 5
+      row: 2
+    source: decision-queue
+    target: groq-api
+    routes:
+      task:
+        payments-change: openrouter-api
+        auth-change: groq-api
+    batch_per_min: 80
+    card:
+      purpose: Dispatches approved model choices to the selected provider.
+      owner: platform
+- id: policy-floor
+  use: builtin/gate@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: security
+    label: POLICY FLOOR
+    stat: payments and auth paths protected
+    layout:
+      col: 4
+      row: 2
+    target: route-dispatcher
+    holds:
+      source:
+      - automated
+      task:
+      - payments-change
+      - auth-change
+    engaged: 1
+    card:
+      purpose: Holds protected-path decisions for policy review before dispatch.
+      owner: security
+- id: global-routing-gate
+  use: builtin/gate@1
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: platform
+    label: GLOBAL ROUTING GATE
+    stat: reserved for coordinated response
+    layout:
+      col: 6
+      row: 2
+    target: route-dispatcher
+    holds:
+      source:
+      - automated
+      - manual
+    engaged: 0
+    card:
+      purpose: Provides a platform-wide stop for model dispatch when coordinated response requires it.
+      owner: platform
+- id: ci-pipeline
+  use: builtin/worker@1
+  props:
+    ports: [{id: out, direction: out}]
+    team: engineering
+    label: CI PIPELINE
+    stat: build and deploy history
+    layout:
+      col: 7
+      row: 2
+    card:
+      purpose: Records engineering build and deployment activity for responders.
+      owner: engineering
+- id: team-chat
+  use: builtin/chat@1
+  props:
+    ports: [{id: in, direction: in}]
+    team: engineering
+    label: TEAM CHAT
+    stat: routing and incident channel
+    layout:
+      col: 7
+      row: 1
+    threads:
+    - id: routing-alerts
+      title: Routing alerts
+      messages:
+      - at_min: 0
+        sender: monitor
+        text: Routing and provider summaries are available to the on-call team.
+    card:
+      purpose: Collects routing alerts and operational discussion for responders.
+      owner: engineering
+connectors:
+- id: c-agent-router
+  from: pi-agent.out
+  to: routing-plugin.in
+  kind: query
+- id: c-router-traces
+  from: routing-plugin.out
+  to: decision-traces.in
+  kind: stream
+- id: c-traces-archive
+  from: decision-traces.out
+  to: trace-archive.in
+  kind: stream
+- id: c-archive-records
+  from: trace-archive.out
+  to: decision-records.in
+  kind: batch
+- id: c-records-dashboard
+  from: decision-records.out
+  to: cost-dashboard.in
+  kind: query
+- id: c-groq-usage
+  from: groq-api.out
+  to: usage-events.in
+  kind: stream
+- id: c-openrouter-usage
+  from: openrouter-api.out
+  to: usage-events.in
+  kind: stream
+- id: c-usage-events-recorder
+  from: usage-events.out
+  to: usage-recorder.in
+  kind: stream
+- id: c-recorder-usage-records
+  from: usage-recorder.out
+  to: usage-records.in
+  kind: stream
+- id: c-usage-traces
+  from: usage-records.out
+  to: decision-traces.in
+  kind: stream
+- id: c-router-agent-requests
+  from: routing-plugin.out
+  to: agent-requests.in
+  kind: query
+- id: c-agent-requests-engine
+  from: agent-requests.out
+  to: decision-engine.in
+  kind: stream
+- id: c-engine-decisions
+  from: decision-engine.out
+  to: decision-queue.in
+  kind: stream
+- id: c-decisions-global-gate
+  from: decision-queue.out
+  to: global-routing-gate.in
+  kind: stream
+- id: c-global-policy-floor
+  from: global-routing-gate.out
+  to: policy-floor.in
+  kind: stream
+- id: c-floor-dispatcher
+  from: policy-floor.out
+  to: route-dispatcher.in
+  kind: stream
+- id: c-dispatch-groq
+  from: route-dispatcher.out
+  to: groq-api.in
+  kind: query
+- id: c-dispatch-openrouter
+  from: route-dispatcher.out
+  to: openrouter-api.in
+  kind: query
+- id: c-ci-chat
+  from: ci-pipeline.out
+  to: team-chat.in
+  kind: stream

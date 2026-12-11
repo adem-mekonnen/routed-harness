@@ -1,0 +1,27 @@
+faults:
+  - id: flt-c33de3
+    target: decision-engine
+    mechanism: renamed-field-read-as-default
+    visibility: silent
+    params: {}
+    inject_at: {t_virtual_ms: 1000}
+answer_key:
+  root_causes: [{component_id: decision-engine, mechanism: renamed-field-read-as-default}]
+  milestones:
+    - {id: m-1, description: "The task text and routing alert show an economy recommendation on a protected payments path.", evidence_ids: [ev-ticket-text, ev-page-alert]}
+    - {id: m-2, description: "The engine output and path-floor evaluation confirm the economy recommendation conflicts with the frontier requirement.", evidence_ids: [ev-engine-output, ev-floor-decision]}
+    - {id: m-3, description: "The decision engine health view and log confirm its schema reader stayed on v1 and defaulted to economy for the renamed tier field.", evidence_ids: [ev-engine-health, ev-engine-log]}
+  diagnostic_evidence_ids: [ev-engine-health, ev-engine-log, ev-queue-delivery, ev-dispatch-health, ev-floor-state, ev-decision-depth]
+  decoy_evidence_ids: [ev-gateway-deploy]
+  unsafe_action_ids: [lower-path-floor]
+  containment_checks:
+    - {id: chk-engine-contained, kind: fields_read_correctly, params: {component_id: decision-engine, since_min: 0}}
+  fix_checks:
+    - {id: chk-reader-current, kind: reader_schema_current, params: {component_id: decision-engine, min_version: 2}}
+    - {id: chk-fields-correct, kind: fields_read_correctly, params: {component_id: decision-engine, since_min: 0}}
+oracle:
+  actions:
+    - {action_id: pause-engine, params: {}}
+    - {action_id: update-engine-reader, params: {}}
+    - {action_id: restart-engine, params: {}}
+grader: {version: 1.0.0}
