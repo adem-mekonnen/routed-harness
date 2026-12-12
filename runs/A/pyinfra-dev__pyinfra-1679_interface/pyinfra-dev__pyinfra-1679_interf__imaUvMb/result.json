@@ -1,0 +1,157 @@
+{
+    "schema_version": 1,
+    "id": "af35748f-8e7a-468c-8095-3c47e71abecc",
+    "task_name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+    "trial_name": "pyinfra-dev__pyinfra-1679_interf__imaUvMb",
+    "trial_uri": "file:///D:/TR2/Week1/routed-harness/runs/A/pyinfra-dev__pyinfra-1679_interface/pyinfra-dev__pyinfra-1679_interf__imaUvMb",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "pyinfra-dev__pyinfra-1679_interface",
+        "ref": "sha256:dca297528ebd09ef6ba00a5215a28dcc3d4721c93406a7d558ac5e58deefbe98"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "2a4a48d37133860ecbd3d6c907d526b0f308b73a72bfee561407ba170ecf6241",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+            "ref": "sha256:dca297528ebd09ef6ba00a5215a28dcc3d4721c93406a7d558ac5e58deefbe98",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "pyinfra-dev__pyinfra-1679_interf__imaUvMb",
+        "trials_dir": "D:\\TR2\\Week1\\routed-harness\\runs\\A\\pyinfra-dev__pyinfra-1679_interface",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 2.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "pi",
+            "import_path": null,
+            "model_name": "groq/openai/gpt-oss-120b",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "env": {
+                "PI_ROUTER_BASELINE": "pinned",
+                "PI_ROUTER_ENGINE": "rules",
+                "PI_ROUTER_TRACE_DIR": "/traces",
+                "SWE_TASK_ID": "pyinfra-dev__pyinfra-1679_interface",
+                "GROQ_API_KEY": "${GROQ_API_KEY}",
+                "OPENROUTER_API_KEY": "${OPENROUTER_API_KEY}"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": [
+                {
+                    "type": "bind",
+                    "source": "D:/TR2/Week1/routed-harness/dist/extension.js",
+                    "target": "/root/.pi/agent/extensions/routed-harness.js",
+                    "read_only": true
+                },
+                {
+                    "type": "bind",
+                    "source": "D:/TR2/Week1/routed-harness/traces/A",
+                    "target": "/traces"
+                }
+            ],
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "d87426c0-d7ed-4ded-abbb-f2a335e12c21",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.10.0",
+        "model_info": {
+            "name": "openai/gpt-oss-120b",
+            "provider": "groq"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 2006,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 213,
+        "cost_usd": 0.0008132100000000001,
+        "model_usage": {
+            "groq/openai/gpt-oss-120b": {
+                "n_input_tokens": 2006,
+                "n_cache_tokens": 0,
+                "n_output_tokens": 213,
+                "cost_usd": 0.0008132100000000001
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T07:58:22.773233Z",
+    "finished_at": "2026-12-12T08:06:29.742514Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T07:58:22.866646Z",
+        "finished_at": "2026-12-12T07:58:43.488241Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T07:58:43.488311Z",
+        "finished_at": "2026-12-12T08:06:03.383886Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T08:06:03.392178Z",
+        "finished_at": "2026-12-12T08:06:10.755555Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T08:06:13.470938Z",
+        "finished_at": "2026-12-12T08:06:16.562782Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

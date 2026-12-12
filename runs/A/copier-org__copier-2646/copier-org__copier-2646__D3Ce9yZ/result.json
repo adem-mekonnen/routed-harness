@@ -1,0 +1,157 @@
+{
+    "schema_version": 1,
+    "id": "4dffc5af-58e6-4bea-b010-253f8777d8e1",
+    "task_name": "swe-rebench/copier-org__copier-2646",
+    "trial_name": "copier-org__copier-2646__D3Ce9yZ",
+    "trial_uri": "file:///D:/TR2/Week1/routed-harness/runs/A/copier-org__copier-2646/copier-org__copier-2646__D3Ce9yZ",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "copier-org__copier-2646",
+        "ref": "sha256:dd5a7d3a1c330c52a906bc1e7567bf0e3853dd35dc8b2b4069f33381155af2b5"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "4bee14f80da5327e02eb8c2d20117510127b29725a52c2972518605e9b3b0cdb",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/copier-org__copier-2646",
+            "ref": "sha256:dd5a7d3a1c330c52a906bc1e7567bf0e3853dd35dc8b2b4069f33381155af2b5",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "copier-org__copier-2646__D3Ce9yZ",
+        "trials_dir": "D:\\TR2\\Week1\\routed-harness\\runs\\A\\copier-org__copier-2646",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 2.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "pi",
+            "import_path": null,
+            "model_name": "groq/openai/gpt-oss-120b",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "env": {
+                "PI_ROUTER_BASELINE": "pinned",
+                "PI_ROUTER_ENGINE": "rules",
+                "PI_ROUTER_TRACE_DIR": "/traces",
+                "SWE_TASK_ID": "copier-org__copier-2646",
+                "GROQ_API_KEY": "${GROQ_API_KEY}",
+                "OPENROUTER_API_KEY": "${OPENROUTER_API_KEY}"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": [
+                {
+                    "type": "bind",
+                    "source": "D:/TR2/Week1/routed-harness/dist/extension.js",
+                    "target": "/root/.pi/agent/extensions/routed-harness.js",
+                    "read_only": true
+                },
+                {
+                    "type": "bind",
+                    "source": "D:/TR2/Week1/routed-harness/traces/A",
+                    "target": "/traces"
+                }
+            ],
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "0b9a0e4e-6f2e-4942-a8c4-ab65c33eadaa",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.10.0",
+        "model_info": {
+            "name": "openai/gpt-oss-120b",
+            "provider": "groq"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 12526,
+        "n_cache_tokens": 3584,
+        "n_output_tokens": 536,
+        "cost_usd": 0.0039407,
+        "model_usage": {
+            "groq/openai/gpt-oss-120b": {
+                "n_input_tokens": 12526,
+                "n_cache_tokens": 3584,
+                "n_output_tokens": 536,
+                "cost_usd": 0.0039407
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T08:20:56.952923Z",
+    "finished_at": "2026-12-12T08:31:50.745657Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T08:20:57.108058Z",
+        "finished_at": "2026-12-12T08:21:16.969088Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T08:21:16.969170Z",
+        "finished_at": "2026-12-12T08:29:20.726740Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T08:29:20.734700Z",
+        "finished_at": "2026-12-12T08:31:04.891982Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T08:31:06.939731Z",
+        "finished_at": "2026-12-12T08:31:37.764613Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

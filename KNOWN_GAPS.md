@@ -1,0 +1,9 @@
+# Known Gaps and Evaluation Limits
+
+- **Free-tier rate limits:** OpenRouter's `nvidia/nemotron-3.5-lightning:free` and Groq both returned HTTP 429 responses. The runner waited 60 seconds and retried once; several attempts still failed. Free-tier availability and quotas can change without notice.
+- **Small sample:** the evaluation is only five held-out tasks per configuration (n=5 each), with no repeated trials. A single task or transient provider failure has a large effect on the reported rate.
+- **Reference pricing is an estimate:** `config/pricing.json` records reference rates, not billing telemetry. In particular, the OpenRouter `:free` model is assigned the published non-free reference price ($0.025/1M input, $0.005/1M cache read, $0.10/1M output) so the router can compare token economics. Its free-tier billed amount is $0 when the free endpoint is available. Groq spend is also calculated from configured rates; no provider invoice export was collected.
+- **Incomplete telemetry:** three task/config cells failed before a trace was produced. Other traces can report zero tokens when requests fail, so a zero trace cost or 0.0% cache-hit rate is not proof of a successful zero-cost run.
+- **Infrastructure and execution failures:** environment startup timed out twice, an agent exceeded its execution timeout, one Pi setup failed while downloading Node.js, and a Harbor API DNS lookup failed. These are recorded in `FAILURES.md`; they are not product-quality passes.
+- **Outcome scope:** all 15 result records scored 0/5 passed for A, B, and Best. This dataset cannot establish quality parity, generalize to other repositories, or prove that protected-path matching is complete.
+- **Pricing version:** reference estimates use the rates and comments recorded in `config/pricing.json` (version `2026-12-11`); later provider pricing or billing behavior may differ.

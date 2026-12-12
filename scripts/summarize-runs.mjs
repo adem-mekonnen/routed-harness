@@ -66,8 +66,9 @@ function median(values) {
 }
 
 const configs = ["A", "B", "Best"];
+const idsFile = fs.existsSync("heldout-ids.txt") ? "heldout-ids.txt" : "HELDOUT.md";
 const heldoutIds = fs
-  .readFileSync("HELDOUT.md", "utf8")
+  .readFileSync(idsFile, "utf8")
   .split("\n")
   .map((l) => l.trim())
   .filter((l) => l && !l.startsWith("#"));
