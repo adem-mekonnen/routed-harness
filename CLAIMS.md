@@ -7,6 +7,7 @@
 | Reference-spend gap is 6.0x. | High | `config/pricing.json` |
 | Routing saved money. | Low | `RESULTS.md` shows 0/5 passes |
 | A static prefix of ~2.1K tokens stays cached across separate runs. | Medium | `traces/*/*.jsonl` |
+| The cold-cache estimator overestimates switch cost by ~2.9x when a provider reports cached tokens. | High | `traces/Best/*.jsonl` (ytmusic run) |
 
 **Weakest claim: cost savings. Because all configurations scored 0/5, we cannot claim success-based savings, only token-price savings.**
 

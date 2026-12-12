@@ -15,5 +15,11 @@
 - Turn-0 estimates are $0 because the prefix is unknown on the first call.
 - On a cold cache, the estimator permits switches without comparing total costs (as seen on pyinfra). This is a known design weakness.
 - On turn 0, a ~2.1K token system prompt prefix appears to be cached across runs, meaning the "cold cache" assumption in `COLD_CACHE_SWITCH` may understate the actual switch cost on the first call.
+- **Degenerate step-up:** In all three Best tasks with enough turns, the step-up to frontier happened strictly at turn 3. `turnsWithoutProgress` treats exploration turns as stagnation. Best is effectively "economy for 3 turns, then frontier". Step-down was never exercised.
+- **Subtask untested:** No `delegate_subtask` record appears in any trace. Furthermore, subtask cost goes to the logger but is not added to `state.spentUsd`, so the $2 ceiling ignores subtask spend.
+- **LLM engine unused:** The LLM engine (`llm-jev-advisor-v1`) defaults to `gpt-4o-mini` and was never run in any trace.
+- **Pricing workaround:** The `:free` model was priced at an invented reference rate to reach the 3x price gap rule.
+- **Estimator drift:** On the ytmusic Best run, the forced switch was estimated at $0.000402, but the provider reported 1,792 cached tokens (estimated cold). This is a 2.9x overestimate. The estimator ignores output tokens.
+- **Outcome overwrite:** `finalizeTaskOutcome("unknown")` is overwritten by `summarize-runs.mjs`, meaning the plugin's own traces don't carry the true task outcome until post-processing.
 
 The full per-cell results and trace-accounting notes are in `RESULTS.md`; failure records and prediction scoring are in `FAILURES.md`.

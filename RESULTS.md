@@ -36,11 +36,13 @@ By benchmark Pass/Fail, Best tied A on all five tasks: both configurations faile
 
 ## Totals and required figures (computed from `traces/` and `runs/*/result.json`)
 
-| Config | Tasks passed | Cost per passed task | LLM calls with usage record | Median latency per LLM call | Switches |
+| Config | Tasks passed | Cost per passed task | LLM call/latency entries (labeled usage record) | Median latency per LLM call | Switches |
 | :--- | :---: | :--- | ---: | ---: | ---: |
 | A | 0 / 5 | n/a (0 passed) | 13 | 925 ms | 0 |
 | B | 0 / 5 | n/a (0 passed) | 16 | 276.5 ms | 0 |
 | Best | 0 / 5 | n/a (0 passed) | 18 | 1094.5 ms | 8 |
+
+The "LLM call/latency entries" column counts latency entries, not calls proven to return tokens. The trace records show 9 of A's calls, 0 of B's calls, and 14 of Best's calls returned non-zero usage tokens.
 
 Spend split, summed over each configuration's trace-bearing tasks (per-model published reference rates, as logged in the traces' `actualUsage`). With 0 tasks passed there is no cost per passed task, so the total is shown instead:
 
@@ -60,7 +62,7 @@ Wall-clock time per task (Harbor `result.json`, whole trial including environmen
 | `sigma67__ytmusicapi-909_interface` | 154 s / 3 s | 226 s / 19 s | 227 s / 9 s |
 | `nesquena__hermes-webui-330_interface` | 13630 s (environment start timeout) | 340 s / 22 s | 2654 s (environment start timeout) |
 
-**Reading these numbers honestly:** most runs ended after 3 to 19 seconds of agent time because the provider returned 429 (see `FAILURES.md`). Those 0/5 results mostly reflect rate limits and infrastructure, not the quality of any routing or model choice. The one run that really worked at length was Best on pyinfra, which hit the 3000 s agent timeout.
+**Reading these numbers honestly:** most runs ended after 3 to 19 seconds of agent time because the provider returned 429 (see `FAILURES.md`). Those 0/5 results mostly reflect rate limits and infrastructure, not the quality of any routing or model choice. The pyinfra Best run hit a 3000s timeout. The session log shows a model-issued `grep -R "gateway timeout" -n .. | head` command that hung, which is a runaway command, not a routing success.
 
 ## Spend column definitions (replaces the single "Reference Spend" definition above)
 

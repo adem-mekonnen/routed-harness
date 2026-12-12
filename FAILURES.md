@@ -8,7 +8,7 @@
 - 2026-12-12T08:06:32Z | A/pyinfra-dev__pyinfra-1679_interface: 429 rate limit persisted after 2 attempt(s)
 - 2026-12-12T08:31:54Z | A/copier-org__copier-2646: 429 rate limit persisted after 2 attempt(s)
 - 2026-12-12T08:51:11Z | A/olofk__fusesoc-776_interface: 429 rate limit persisted after 2 attempt(s)
-- 2026-12-12T09:47:00Z | Best/pyinfra-dev__pyinfra-1679_interface: AgentTimeoutError (52m 22s)
+- 2026-12-12T09:47:00Z | Best/pyinfra-dev__pyinfra-1679_interface: The first call failed with a DNS error (`EAI_AGAIN openrouter.ai`). Pi's auto-retry created a second `turn_start`, and the router switched models on that retry; the run later ended with AgentTimeoutError (52m 22s). A transient network error triggering a switch is a failure mode.
 - 2026-12-12T09:54:12Z | Best/copier-org__copier-2646: 429 rate limit persisted after 2 attempt(s)
 - 2026-12-12T10:04:42Z | Best/olofk__fusesoc-776_interface: 429 rate limit persisted after 2 attempt(s)
 - 2026-12-12T10:15:34Z | Best/sigma67__ytmusicapi-909_interface: 429 rate limit persisted after 2 attempt(s)
