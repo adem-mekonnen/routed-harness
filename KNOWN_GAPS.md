@@ -7,5 +7,12 @@
 - **Incomplete run telemetry:** three task/config cells failed before producing a trace. Other traces can contain zero usage when setup or provider calls fail; zero trace cost or a 0.0% cache-hit rate is not proof of a successful zero-cost run.
 - **Execution and infrastructure failures:** the run set included environment-start timeouts, an agent timeout, a Node.js download/network failure, and a Harbor API DNS failure, in addition to provider rate limits. These are recorded in `FAILURES.md` and are not product-quality passes.
 - **Switching and provider behavior:** `pi.setModel` is invoked through the Pi adapter and model registry. An unregistered target cannot be selected, and cache/usage semantics may differ across providers. `scripts/probe-setmodel.ts` observes model IDs at request boundaries but does not validate every provider adapter or guarantee uniform semantics.
+- The `scripts/probe-setmodel.ts` probe output was not recorded.
+- Pi was installed unpinned (`@latest`) in the container.
+- No compaction occurred in any run, so the cache-reset path was not exercised on held-out tasks.
+- No sub-task (`delegate_subtask`) decision appears in any Best trace. The second routing level was not exercised.
+- The last decision of several runs shows 0 usage, meaning usage capture is incomplete for the final call.
+- Turn-0 estimates are $0 because the prefix is unknown on the first call.
+- On a cold cache, the estimator permits switches without comparing total costs (as seen on pyinfra). This is a known design weakness.
 
 The full per-cell results and trace-accounting notes are in `RESULTS.md`; failure records and prediction scoring are in `FAILURES.md`.

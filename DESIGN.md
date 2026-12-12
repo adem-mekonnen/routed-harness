@@ -22,7 +22,7 @@ The `session_compact` event marks the cache cold. The adapter also estimates pre
 
 ## Applying a model change
 
-When a switch is approved, the extension looks up the candidate in Pi's model registry and awaits `pi.setModel(modelObj)` during `turn_start`. This affects subsequent provider requests; it cannot change a request already sent. `scripts/probe-setmodel.ts` instruments the model visible at `turn_start`, calls `setModel`, and logs `payload.model` at each `before_provider_request` boundary to observe that transition. The probe also records usage events, but it does not establish that all providers report identical usage or cache semantics.
+The `scripts/probe-setmodel.ts` probe exists, but its output was not recorded for this submission. Whether `pi.setModel` takes effect at the next LLM call is therefore not verified here. Known gap.
 
 ## Observability
 
