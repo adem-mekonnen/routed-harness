@@ -14,5 +14,6 @@
 - The last decision of several runs shows 0 usage, meaning usage capture is incomplete for the final call.
 - Turn-0 estimates are $0 because the prefix is unknown on the first call.
 - On a cold cache, the estimator permits switches without comparing total costs (as seen on pyinfra). This is a known design weakness.
+- On turn 0, a ~2.1K token system prompt prefix appears to be cached across runs, meaning the "cold cache" assumption in `COLD_CACHE_SWITCH` may understate the actual switch cost on the first call.
 
 The full per-cell results and trace-accounting notes are in `RESULTS.md`; failure records and prediction scoring are in `FAILURES.md`.
